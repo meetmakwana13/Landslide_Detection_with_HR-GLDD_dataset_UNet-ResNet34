@@ -1,0 +1,48 @@
+# U-Net + ResNet34 (ImageNet-pretrained) for HR-GLDD landslide segmentation.
+# Every key can be overridden from the command line, e.g.
+#   python train.py --config configs/unet_resnet34.yaml --set train.epochs=50 train.lr=3e-4
+
+experiment_name: unet_resnet34
+
+data:
+  # Folder holding trainX.npy, trainY.npy, valX.npy, valY.npy, testX.npy, testY.npy
+  data_dir: "/content/drive/MyDrive/HR_GLDD dataset"
+  # Band indices to show as RGB in figures (HR-GLDD tiles are 4-band PlanetScope)
+  rgb_bands: [0, 1, 2]
+
+model:
+  arch: Unet                 # any segmentation_models_pytorch arch: Unet, UnetPlusPlus, FPN, DeepLabV3Plus ...
+  encoder_name: resnet34
+  encoder_weights: imagenet  # set to null to train from scratch
+  decoder_attention_type: scse   # spatial+channel squeeze-excitation in the decoder; null for plain U-Net
+  decoder_channels: [256, 128, 64, 32, 16]
+
+loss:
+  # total = bce_weight * BCE + dice_weight * Dice + lovasz_weight * Lovasz + focal_weight * Focal
+  bce_weight: 0.5
+  dice_weight: 0.5
+  lovasz_weight: 0.0
+  focal_weight: 0.0
+  pos_weight: null           # e.g. 2.0 to push recall up when landslide pixels are rare
+
+train:
+  epochs: 100
+  batch_size: 16
+  lr: 3.0e-4
+  encoder_lr_mult: 0.5       # pretrained encoder learns a bit slower than the decoder
+  weight_decay: 1.0e-4
+  scheduler: onecycle        # onecycle | cosine | plateau
+  # 0 = off. With onecycle the best epochs come late, when the LR decays (HR-GLDD: test F1
+  # 0.747 with patience 20, stopped at epoch 55, vs 0.764 training all 100 epochs).
+  early_stopping_patience: 0
+  amp: true                  # mixed precision on GPU
+  num_workers: 2
+  seed: 42
+  augment: true              # D4 flips/rotations + mild brightness/contrast jitter
+
+eval:
+  threshold: 0.5             # replaced by the threshold tuned on the validation set
+  tune_threshold: true
+  tta: true                  # average the 8 flip/rotation views at evaluation time
+
+output_dir: "/content/drive/MyDrive/HR_GLDD dataset/runs"

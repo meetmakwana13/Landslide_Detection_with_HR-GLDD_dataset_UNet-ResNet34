@@ -1,0 +1,7 @@
+torch>=2.3
+segmentation-models-pytorch>=0.3.4
+numpy
+pandas
+matplotlib
+pyyaml
+rasterio      # only needed for predict_geotiff.py
