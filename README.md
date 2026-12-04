@@ -1,5 +1,8 @@
 # Landslide Detection on HR-GLDD with U-Net + ResNet34
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/meetmakwana13/Landslide_Detection_with_HR-GLDD_dataset_UNet-ResNet34/blob/main/notebooks/colab_unet_resnet34.ipynb)
+![Test F1](https://img.shields.io/badge/HR--GLDD%20test%20F1-0.764-brightgreen)
+
 Pixel-wise landslide mapping from high-resolution PlanetScope imagery using a **U-Net with an
 ImageNet-pretrained ResNet34 encoder**, trained on the
 [HR-GLDD](https://doi.org/10.5194/essd-15-3283-2023) (High-Resolution Global Landslide Detection Dataset).
